@@ -65,6 +65,18 @@
     addEventListener('resize', () => all.forEach((a) => a.classList.contains('open') && set(a, true)));
   }
 
+  // The light slider stays beside the name while you can see it, then glides up into the bar at the top, and back again.
+  {
+    const spot = $('spot'), dial = $('sundial'), head = document.querySelector('header');
+    const place = (glide) => {
+      const bar = head.offsetHeight, y = spot.getBoundingClientRect().top, up = dial.parentNode === head, want = up ? y < bar + 6 : y < bar - 6;
+      if (want === up || dial.matches(':active')) return;
+      const from = dial.getBoundingClientRect(), had = dial.contains(document.activeElement); want ? head.prepend(dial) : spot.append(dial); if (had) $('hour').focus({ preventScroll: true });
+      const to = dial.getBoundingClientRect(); dial.getAnimations().forEach((a) => a.cancel());
+      if (glide && !calm) dial.animate([{ transformOrigin: '0 0', transform: `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,.7,.2,1)' });
+    };
+    place(false); addEventListener('scroll', () => place(true), { passive: true }); addEventListener('resize', () => place(false)); addEventListener('pointerup', () => setTimeout(place, 0, true));
+  }
   // the same objects further down, beside each picture: they only move while you can see them
   {
     const toys = [...document.querySelectorAll('.toy')], seen = new Set(), t = {}; let timer = 0;

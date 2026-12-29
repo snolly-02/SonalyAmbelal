@@ -72,6 +72,8 @@ article{position:relative;top:auto;height:calc(var(--lv) + var(--m));transition:
 /* behind the name the window fades into the wall, with no edges; it follows the time of day */
 .top>div{isolation:isolate;position:relative}
 .top>div::after{content:"";position:absolute;z-index:-1;inset:var(--fade,-4px -26px -8px);border-radius:60px;background:var(--wall);opacity:.8;filter:blur(24px);pointer-events:none}
+/* the light sits beside the name (under it on a phone). Once that scrolls away, home.js moves it into the bar at the top; this keeps its place */
+.top>.spot{width:170px;height:54px;z-index:2}.top>.spot::after{content:none}
 /* the line under the name is set to the same width as the name at every size */
 .top{--name:clamp(46px,7.4vw,108px)}.top h1{font-size:var(--name);white-space:nowrap}.top p{font-size:calc(var(--name)*.342);line-height:1.25;margin:.42em 0 0 .07em;letter-spacing:-.005em;white-space:nowrap}
 @media(max-width:640px){.top{--name:min(12.9vw,72px)}.top>div:first-child{--fade:14px 0 -8px;padding:22px 18px 0}.top h1,.top p{white-space:normal;text-wrap:balance}.top p{margin-top:.55em}}
@@ -84,6 +86,6 @@ article{position:relative;top:auto;height:calc(var(--lv) + var(--m));transition:
 #home{--peek:min(3.5vw,58px);display:flex;flex-direction:column;min-height:calc(100svh - var(--bar) - var(--peek))}#shelf{width:100%;margin-top:auto!important}
 /* the name sits in the middle of the space above the shelf */
 .top.wrap{justify-content:center;margin-top:auto;margin-bottom:auto;padding-top:0}#shelf.shelf,#shelf{margin-top:0!important}#home::after{content:none}
-@media(max-width:640px){.top.wrap>div:first-child{margin-top:auto;margin-bottom:auto;padding-top:0}}
+@media(max-width:640px){.top.wrap>div:first-child{margin-top:auto;padding-top:0}.top.wrap>.spot{width:154px;height:52px;margin:24px 18px auto auto}.spot .time{width:154px;margin:0}.spot .time label{font-size:13px}}
 /* on phones a short extra length of upright, so the first picture waits below the fold */
 @media(max-width:1000px){#home{--peek:12.6vw}#work::before{content:"";display:block;height:11.1cqw;margin-bottom:-1px;background:url(img/post-top.webp) 0 0/100% 100%;filter:var(--mood)}}
