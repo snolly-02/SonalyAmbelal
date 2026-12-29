@@ -1,0 +1,99 @@
+#home{padding-bottom:0}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px 60px;padding-top:clamp(18px,2.4vw,38px);position:relative;z-index:1}
+.top p{font-size:clamp(19px,1.75vw,24px);margin-top:12px}
+/* the light: a brass bar with a ball at each end, and the sun threaded on it */
+.time{position:relative;width:170px}.time::before{content:"";position:absolute;left:0;right:0;top:11px;aspect-ratio:520/40;background:url(img/bar.webp) center/100% 100%;filter:var(--mood) drop-shadow(1px 3px 2px rgb(50 44 30/.28));pointer-events:none}
+.time label{display:flex;justify-content:space-between;margin-top:4px;padding:0 3px;font-size:13.5px;line-height:1.2;color:var(--soft)}.time output{color:var(--ink);font-variant-numeric:tabular-nums}
+.time input{position:relative;width:calc(100% - 38px);height:36px;margin:0 19px;padding:0;box-sizing:border-box;filter:var(--mood)}.time input:active{cursor:grabbing}
+.time input::-webkit-slider-runnable-track{height:36px;background:none}.time input::-moz-range-track{height:36px;background:none}
+.time input::-webkit-slider-thumb{margin-top:2px;width:32px;height:32px;border:0;border-radius:0;background:url(img/sun.webp) center/contain no-repeat;transform:rotate(var(--roll,0deg));filter:drop-shadow(0 1px 1px rgb(50 44 30/.3))}.time input::-moz-range-thumb{width:32px;height:32px;border:0;border-radius:0;background:url(img/sun.webp) center/contain no-repeat;transform:rotate(var(--roll,0deg));filter:drop-shadow(0 1px 1px rgb(50 44 30/.3))}
+.time.dusk input::-webkit-slider-thumb{background-image:url(img/moon.webp);transform:none}.time.dusk input::-moz-range-thumb{background-image:url(img/moon.webp);transform:none}
+/* the top board, with everything standing on it; .fall lets the leaf light land on the objects */
+#shelf{position:relative;z-index:2;container-type:inline-size;max-width:1600px;aspect-ratio:2736/575;margin:-6px auto 0}
+#ware,.fall{position:absolute;left:0;top:0;width:100%;height:calc(100%*656/575);clip-path:inset(0 0 12.3% 0)}#ware{filter:var(--mood)}
+.fall{mix-blend-mode:multiply;opacity:var(--fall);pointer-events:none;-webkit-mask:var(--pic) center/100% 100% no-repeat;mask:var(--pic) center/100% 100% no-repeat;--pic:url(img/shelf-wide.webp)}
+/* each project's name is engraved on a small brass tag, screwed to the front of the board under its object */
+#tags a{position:absolute;left:var(--x);top:93.5%;transform:translate(-50%,-50%);color:#1A0F03;text-shadow:0 1px 0 rgb(255 240 200/.55);filter:var(--mood);font-size:max(12.5px,1.16cqw);line-height:1;font-weight:500;white-space:nowrap;text-decoration:none;text-underline-offset:.2em}
+#tags a::before{content:"";position:absolute;left:50%;bottom:-60%;width:14cqw;height:18cqw;transform:translateX(-50%)}
+#tags a:hover,#tags a.on{text-decoration:underline;text-decoration-thickness:1.5px}
+#bird{position:absolute;left:0;top:0;width:var(--bw);aspect-ratio:376/392;padding:0;border:0;background:url(img/penguin.webp) 0 0/1000% 100% no-repeat;cursor:pointer;--bw:13.7cqw;filter:var(--mood)}
+#bird.hop{animation:hop .5s ease-out}
+
+/* the shelf goes on down the page: one connected piece, a compartment for each picture and an open one for its label */
+#work{position:relative;container-type:inline-size;max-width:1600px;margin:0 auto;aspect-ratio:2280/5078;scroll-margin-top:12px}
+.unit{position:absolute;inset:0;width:100%;height:100%;filter:var(--mood)}
+.me{position:absolute;left:26.9%;top:83.5%;width:21.8%;height:12.2%;object-fit:cover;object-position:50% 30%;filter:var(--mood)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+article{position:absolute;left:0;right:0;top:calc(var(--i)*36.4cqw);height:36.4cqw;pointer-events:none;scroll-margin-top:30px}article>*{pointer-events:auto}
+.open{z-index:4}
+.pic{position:absolute;top:0;height:34.6cqw;width:55.5cqw;transition:backdrop-filter .5s;-webkit-mask:linear-gradient(90deg,#0000,#000 14px calc(100% - 14px),#0000);mask:linear-gradient(90deg,#0000,#000 14px calc(100% - 14px),#0000);backdrop-filter:blur(0)}
+.a .pic{left:18.8cqw}.b .pic{left:7.7cqw}
+.pic:hover{backdrop-filter:brightness(1.07)}.open .pic{backdrop-filter:blur(6px) saturate(.85)}
+/* the label, as in a gallery: small, on the wall beside the picture, level with the middle of the gap above its object. It unrolls to the left */
+#work{--f:clamp(165px,16.6cqw,262px)}
+#work .card{position:absolute;padding:0;font-size:clamp(12.5px,1.02cqw,15px);line-height:1.38;border-radius:1px;background:#FCFBF7;box-shadow:1px 1px 0 #E4E0D4,2px 2px 0 #D6D1C3,3px 3px 0 #C6C0B0,5px 6px 5px -1px rgb(50 44 30/.28),9px 14px 20px -8px rgb(50 44 30/.45)}
+article .card{display:flex;overflow:hidden;transition:box-shadow .4s}
+article .card{flex-direction:row-reverse;align-items:flex-start}article .card{top:calc(12.4cqw - var(--t,150px)/2)}.a .card{right:8.8cqw}.b .card{right:19.9cqw}
+.face{position:relative;width:var(--f);flex:none;padding:clamp(11px,1.15cqw,17px) clamp(12px,1.2cqw,19px) clamp(12px,1.2cqw,18px);cursor:pointer}
+#work .card h2{font-size:clamp(17px,1.5cqw,22px);letter-spacing:-.012em;line-height:1.15}.card h2 span{color:var(--soft)}.card p.line{margin-top:.5em}.card .by{color:var(--soft);margin-top:.45em;font-size:.94em}
+/* the two actions sit together: open the project, or a plus for the short version */
+.acts{display:flex;align-items:center;justify-content:space-between;margin:6px -7px -9px 0}
+#work .btn:not(.tog){min-height:40px;padding:0;border:0;background:none;color:#20251F;font-size:1.04em;white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.26em}#work .btn:not(.tog):hover{text-decoration-thickness:2px}
+#work .tog{width:40px;min-height:40px;padding:0;flex:none;border:0;background:radial-gradient(circle,#20251F 0 15px,#0000 15.6px);color:#FCFBF7}#work .tog:hover{background:radial-gradient(circle,#4B5520 0 16px,#0000 16.6px)}
+.tog::before{content:"";flex:none;width:13px;height:13px;background:linear-gradient(currentColor 0 0) center/100% 1.75px no-repeat,linear-gradient(currentColor 0 0) center/1.75px 100% no-repeat;transition:transform .4s}.open .tog::before{transform:rotate(45deg)}
+
+.more .role{display:none}.more{width:0;height:0;transition:width .5s cubic-bezier(.3,.7,.2,1),height .5s cubic-bezier(.3,.7,.2,1)}.open .more{width:var(--w);height:var(--h)}
+.more dl{width:var(--w);padding:clamp(13px,1.4cqw,20px) clamp(18px,2cqw,28px) clamp(14px,1.5cqw,22px);font-size:clamp(15px,1.25cqw,17px);opacity:0;transition:opacity .25s}.more dl{border-right:1px solid #DDD9CD}.open .more dl{opacity:1;transition-delay:.18s}
+article dt{font-size:14px}article dd{line-height:1.42}article dd+dt{margin-top:11px}
+#work .open .card{box-shadow:1px 1px 0 #E4E0D4,2px 2px 0 #D6D1C3,3px 3px 0 #C6C0B0,0 20px 44px -8px rgb(40 32 18/.55)}
+#hello{position:absolute;left:0;right:0;top:calc(5*36.4cqw + 15.6cqw);height:0}#hello .card{top:0;transform:translateY(-50%);right:19.3cqw;width:clamp(184px,18.6cqw,296px);padding:clamp(16px,1.9cqw,30px) clamp(16px,1.9cqw,30px) clamp(9px,1.15cqw,18px)}#hello p{margin:.8em 0 .55em}
+.top p{white-space:nowrap}
+#work .waddle{left:56.5%;top:97.09%;width:11.63%;filter:var(--mood)}
+#work{isolation:isolate}#me{display:contents}.me{z-index:-1}
+/* phones and small tablets: the same shelf, a picture and then its label on every turn */
+@media(max-width:1000px){#shelf{aspect-ratio:1170/845;margin-top:26px}#ware,.fall{height:100%;clip-path:none}.fall{--pic:url(img/shelf-phone.webp)}#bird{--bw:19cqw}
+#tags a{left:var(--nx);top:var(--ny);font-size:3.4cqw}#tags a::before{width:26cqw;height:31cqw;bottom:-45%}
+/* here the shelf is laid out in pieces cut from one drawing, so a compartment can grow: the picture's board, a length of upright, then the board with the object on it.
+   --m is the everyday extra height; an open card adds its own height, so it always fits and never covers the next project */
+#work{aspect-ratio:auto;--f:min(56cqw,380px);--m:min(12cqw,48px);--lv:103.42cqw}.unit{display:none}
+article{position:relative;top:auto;height:calc(var(--lv) + var(--m));transition:height .5s cubic-bezier(.3,.7,.2,1)}article.open{height:calc(var(--lv) + var(--m)/2 + var(--h) + var(--t)/2 + 7cqw)}
+article::before,article::after,#me::before,#me::after{content:"";position:absolute;left:0;right:0;background:url(img/unit-phone.webp) 0 calc(var(--i)*-1*var(--lv) - var(--cut,0cqw))/100cqw auto no-repeat;filter:var(--mood);pointer-events:none}
+article::before{top:0;height:68.5cqw}article::after{--cut:68.5cqw;bottom:-1px;height:calc(var(--lv) - 68.5cqw + 1px)}
+.mid{position:absolute;left:0;top:66.5cqw;bottom:calc(var(--lv) - 70.5cqw);width:11.97cqw;background:url(img/post.webp) 0 0/100% auto;filter:var(--mood);-webkit-mask:linear-gradient(#0000,#000 2cqw calc(100% - 2cqw),#0000);mask:linear-gradient(#0000,#000 2cqw calc(100% - 2cqw),#0000);pointer-events:none}
+.mid{z-index:1}#work .card{z-index:2}
+#me{--i:5;--m2:min(16cqw,64px);display:block;position:relative;height:calc(137cqw + var(--m2));isolation:isolate}#me::before{top:0;height:95.5cqw}#me::after{--cut:95.5cqw;bottom:0;height:41.5cqw}#me .mid{top:93.5cqw;bottom:39.5cqw}
+.me{left:30.3cqw;top:8.15cqw;width:38.7cqw;height:49.1cqw}
+.pic,.a .pic,.b .pic{left:8.5cqw;width:82cqw;height:53.5cqw}
+#work .card{font-size:clamp(13px,3.4cqw,17px)}article .card,.a .card,.b .card{flex-direction:column;align-items:stretch;left:11cqw;right:auto;width:var(--f);top:calc(77.2cqw + var(--m)/2 - var(--t,130px)/2);transition:width .5s cubic-bezier(.3,.7,.2,1)}#work .open .card{width:var(--w)}
+.open .pic{backdrop-filter:none}
+.face{padding:11px 14px 12px}article .card .by{display:none}.more .role{display:block}.acts{margin-top:3px}#work .card h2{font-size:clamp(17px,4.6cqw,24px)}
+.more{width:100%}.open .more{width:100%}.more dl{padding:13px 15px 16px;font-size:15.5px;border:0;border-top:1px solid #DDD9CD}
+#work .waddle{left:83.1%;top:63.2cqw;width:21.3%}
+#hello{top:calc(95.6cqw + var(--m2)/2)}#hello .card{right:auto;left:calc(52cqw - min(74cqw,430px)/2);width:min(74cqw,430px);padding:20px 22px 11px}#hello p{margin:.6em 0 .35em}}
+@media(max-width:350px){article .card .line:not(.btn){line-height:1.28}.face{padding:9px 11px 10px}#hello .card{padding:14px 17px 7px}}
+@media(min-width:1001px) and (max-width:1200px){article .card .by{display:none}.more .role{display:block}}
+@media(max-width:640px){#home{padding-bottom:0}.top.wrap{display:contents}.top>div:first-child{padding:26px 18px 0;position:relative}.top h1{font-size:min(13.3vw,72px)}.top p{font-size:min(4.6vw,22px)}
+header.wrap{pointer-events:none}header.wrap>*{pointer-events:auto}
+/* on a phone it sits under the heading, to the right */
+.time.time{position:relative;z-index:3;width:154px;margin:16px 18px 0 auto;padding:0}.time label{margin-top:3px;font-size:13px}#shelf{margin-top:12px}}
+@media(max-width:640px){.more dl{font-size:15px}}
+.mid{display:block}@media(min-width:1001px){.mid{display:none}}
+/* behind the name and the light the window fades into the wall, with no edges; it follows the time of day */
+.top>div{isolation:isolate;position:relative}
+.top>div::after{content:"";position:absolute;z-index:-1;inset:var(--fade,-4px -26px -8px);border-radius:60px;background:var(--wall);opacity:.8;filter:blur(24px);pointer-events:none}
+.top>.time{--fade:0 -10px -6px}.top>.time::after{filter:blur(16px)}.time label{color:var(--ink)}
+/* the line under the name is set to the same width as the name at every size */
+.top{--name:clamp(46px,7.4vw,108px)}.top h1{font-size:var(--name);white-space:nowrap}.top p{font-size:calc(var(--name)*.342);line-height:1.25;margin:.42em 0 0 .07em;letter-spacing:-.005em;white-space:nowrap}
+@media(max-width:640px){.top{--name:min(12.9vw,72px)}.top>div:first-child{--fade:14px 0 -8px;padding:22px 18px 0}.top h1,.top p{white-space:normal;text-wrap:balance}.top p{margin-top:.55em}.time.time{margin:24px 18px 0 auto}#shelf{margin-top:16px}}
+
+/* the object beside each picture is a strip of drawings laid over the shelf; home.js turns the pages */
+.toy{position:absolute;background:var(--p) 57.143% 0/800% 100% no-repeat;filter:var(--mood);pointer-events:none!important}.toy.smoke{background:url(img/smoke.webp) 0 0/1200% 100% no-repeat}
+.toy.jar{--p:url(img/in-jar-wide.webp);left:78.333cqw;top:19.649cqw;width:10.965cqw;height:15.658cqw}.toy.sip{--p:url(img/in-sip-wide.webp);left:78.158cqw;top:20.709cqw;width:13.070cqw;height:14.518cqw}.toy.hanger{--p:url(img/in-hanger-wide.webp);left:65.307cqw;top:20.186cqw;width:15.000cqw;height:10.132cqw}.toy.bust{--p:url(img/in-bust-wide.webp);left:78.465cqw;top:20.496cqw;width:10.702cqw;height:14.605cqw}.toy.smoke{left:71.35cqw;top:18.5cqw;width:3.8cqw;height:7.6cqw}
+@media(max-width:1000px){.toy.jar{--p:url(img/in-jar-phone.webp);left:68.718cqw;top:calc(100% - var(--lv) + 68.889cqw);width:22.906cqw;height:32.222cqw}.toy.sip{--p:url(img/in-sip-phone.webp);left:68.803cqw;top:calc(100% - var(--lv) + 70.938cqw);width:27.179cqw;height:31.197cqw}.toy.hanger{--p:url(img/in-hanger-phone.webp);left:65.043cqw;top:calc(100% - var(--lv) + 69.996cqw);width:31.282cqw;height:20.769cqw}.toy.bust{--p:url(img/in-bust-phone.webp);left:69.231cqw;top:calc(100% - var(--lv) + 70.423cqw);width:22.222cqw;height:30.427cqw}.toy.smoke{left:78.2cqw;top:calc(100% - var(--lv) + 67.9cqw);width:7.4cqw;height:14.8cqw}}
+/* the first screen: the name at the top, the shelf at the bottom, and just enough of the upright below it to show that the shelf goes on down */
+#home{--peek:min(3.5vw,58px);display:flex;flex-direction:column;min-height:calc(100svh - 68px - var(--peek))}#shelf{width:100%;margin-top:auto!important}
+/* the name and the light sit in the middle of the space above the shelf */
+.top.wrap{margin-top:auto;margin-bottom:auto;padding-top:0}#shelf.shelf,#shelf{margin-top:0!important}#home::after{content:none}
+@media(max-width:640px){.top.wrap>div:first-child{margin-top:auto;padding-top:0}.top.wrap>.time{margin-bottom:auto}}
+/* on phones a short extra length of upright, so the first picture waits below the fold */
+@media(max-width:1000px){#home{--peek:12.6vw}#work::before{content:"";display:block;height:11.1cqw;margin-bottom:-1px;background:url(img/post-top.webp) 0 0/100% 100%;filter:var(--mood)}}
