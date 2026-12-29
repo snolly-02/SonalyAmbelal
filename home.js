@@ -65,11 +65,6 @@
     addEventListener('resize', () => all.forEach((a) => a.classList.contains('open') && set(a, true)));
   }
 
-  // The light: a brass sun that slides along a brass bar between two ball stops; after dark a moon takes its place.
-  {
-    const box = $('sundial'), hour = $('hour'), roll = () => { box.style.setProperty('--roll', `${((hour.value - 720) * .62).toFixed(0)}deg`); box.classList.toggle('dusk', hour.value < 330 || hour.value > 1145); };
-    hour.addEventListener('input', roll); roll();
-  }
   // the same objects further down, beside each picture: they only move while you can see them
   {
     const toys = [...document.querySelectorAll('.toy')], seen = new Set(), t = {}; let timer = 0;

@@ -25,7 +25,11 @@
     r.setProperty('--mood', day ? 'none' : 'brightness(.74) saturate(.82)'); r.setProperty('--fall', day ? .62 : .3);
     // by day the sun comes through the leaves; late on they turn amber, after dark they are silhouettes
     r.setProperty('--leafy', `brightness(${mix(.2, 1.02, sun).toFixed(2)}) saturate(${mix(.45, .9, sun).toFixed(2)}) hue-rotate(${(-9 * late * sun).toFixed(0)}deg)`); sky.sun = sun;
-    if ($('hour')) $('clock').textContent = `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`; if ($('hour')) $('hour').value = min; if ($('hour')) $('hour').setAttribute('aria-valuetext', $('clock').textContent);
+    // the slider in the header: a sun rolls along the bar, and after dark a moon takes its place
+    if ($('hour')) {
+      const hour = $('hour'), clock = `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`, dial = $('sundial'); $('clock').textContent = clock; hour.value = min; hour.setAttribute('aria-valuetext', clock);
+      dial.style.setProperty('--at', (hour.value - hour.min) / (hour.max - hour.min)); dial.style.setProperty('--roll', `${((min - 720) * .62).toFixed(0)}deg`); dial.classList.toggle('dusk', min < 330 || min > 1145);
+    }
   }
   // the window: two panes across. It stays put; the slider only changes the light. Both the light and the leaves outside use it.
   // The window: a tall arched bay with a smaller one either side; a phone gets the middle bay alone.
@@ -63,7 +67,7 @@
     // the words keep clear sky around them
     const clear = (x, y, r) => keep.every(([a, b, c, d]) => { const dx = Math.max(a - x, 0, x - c), dy = Math.max(b - y, 0, y - d); return dx * dx + dy * dy > r * r; });
     function grow() {
-      sd = 23; lv = []; const k = bw / innerWidth / u, box = (e, p) => { const m = document.createRange(); m.selectNodeContents(e); const q = m.getBoundingClientRect(); return [(q.left - p) * k, (q.top + scrollY - p) * k, (q.right + p) * k, (q.bottom + scrollY + p) * k]; };
+      sd = 23; lv = []; const k = bw / innerWidth / u, box = (e, p) => { const m = document.createRange(); m.selectNodeContents(e); const q = m.getBoundingClientRect(), down = e.closest('header') ? 0 : scrollY; return [(q.left - p) * k, (q.top + down - p) * k, (q.right + p) * k, (q.bottom + down + p) * k]; };
       keep = [...document.querySelectorAll('header nav,.top h1,.top p,.time,#tags a,.hero h1,.hero p,.hero .btns')].map((e) => box(e, 6)); const q = shelfBox(); keep.push([(q.left + q.width * (tall ? .06 : .17)) * k, (q.top + scrollY + q.height * .1) * k, (q.right - q.width * (tall ? .06 : .10)) * k, (q.bottom + scrollY) * k]);
       tw = (tall ? TALL : WIDE).map(([x, y, a, len, bend, L], b) => {
         x *= bw / u; y *= bh / u; const pts = [[x, y]], n = Math.max(9, Math.round(len * 44)); let last = 0;
@@ -157,6 +161,9 @@
     addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark();
   }
 }
+
+// The header stays at the top; it gets a background once the page has moved under it.
+{ const h = document.querySelector('header'), on = () => h.classList.toggle('stuck', scrollY > 8); addEventListener('scroll', on, { passive: true }); on(); }
 
 // Small screens: the wooden boards open and close the menu.
 {
