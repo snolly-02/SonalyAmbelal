@@ -10,6 +10,10 @@
   const cv = $('light'), c = cv.getContext('2d'), sm = document.createElement('canvas'), s = sm.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const sheet = document.querySelector('.sheet'), hid = () => { if (!sheet) return false; const q = sheet.getBoundingClientRect(); return q.top < -40 && q.bottom > innerHeight + 40; };
   let sky, W = 480, H = 270;
+  // while you scroll the leaves hold still, so the browser only has the page to move; they pick up where they stopped
+  let moving = false, still = 0; addEventListener('scroll', () => { moving = true; clearTimeout(still); still = setTimeout(() => { moving = false; }, 160); }, { passive: true });
+  // the light falling on the home page's shelf has to follow it, so that keeps going while the shelf is in view
+  const shelfSeen = () => { const q = $('shelf')?.getBoundingClientRect(); return !!q && q.bottom > 0; };
   const here = () => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Johannesburg', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).split(':'); return +p[0] * 60 + +p[1]; };
   function set(min) {
     const h = min / 60; let i = 0; while (i < DAY.length - 2 && h >= DAY[i + 1][0]) i++; const a = DAY[i], b = DAY[i + 1], t = (h - a[0]) / (b[0] - a[0]);
@@ -46,7 +50,7 @@
   // real time by day; after dark it opens in morning sun, because that's when the leaves glow
   // the light you choose stays with you from page to page
   const kept = (() => { try { return sessionStorage.getItem('hour'); } catch { return null; } })(), now = here(); set(kept !== null ? +kept : now > 400 && now < 1080 ? now : 510); size(); addEventListener('resize', size); $('hour')?.addEventListener('input', (e) => { set(+e.target.value); try { sessionStorage.setItem('hour', e.target.value); } catch {} if (calm) paint(2); });
-  if (calm) addEventListener('scroll', () => paint(2), { passive: true }); else { let last = 0; const go = (t) => { requestAnimationFrame(go); if (t - last < 38 || document.hidden || hid()) return; last = t; paint(t / 1000); }; requestAnimationFrame(go); }
+  if (calm) addEventListener('scroll', () => paint(2), { passive: true }); else { let last = 0; const go = (t) => { requestAnimationFrame(go); if (t - last < 38 || document.hidden || hid() || (moving && !shelfSeen())) return; last = t; paint(t / 1000); }; requestAnimationFrame(go); }
 
   /* ---------- the leaves: painted, lit from behind, multiplied where they overlap, the way light passes through two leaves ---------- */
   {
@@ -133,7 +137,7 @@
     }
     art.onload = () => {
       fit(); addEventListener('resize', fit); addEventListener('scroll', () => { dim(); if (calm) hang(2); }, { passive: true }); $('hour')?.addEventListener('input', () => calm && hang(2)); if (calm) return;
-      let last = 0; const go = (t) => { requestAnimationFrame(go); if (document.hidden || hid() || t - last < 38) return; last = t; hang(t / 1000); }; requestAnimationFrame(go);
+      let last = 0, breeze = 2, pace = 1; const go = (t) => { requestAnimationFrame(go); if (moving) { pace = 0; last = t; return; } if (document.hidden || hid() || t - last < 38) return; const gone = Math.min(.1, (t - last) / 1000); last = t; pace = Math.min(1, pace + gone * 1.6); breeze += gone * pace; hang(breeze); }; requestAnimationFrame(go);
     };
     art.src = 'img/leaves.webp';
   }
