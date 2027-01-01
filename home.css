@@ -72,10 +72,10 @@ article{position:relative;top:auto;height:calc(var(--lv) + var(--m));transition:
 /* her name joins the bar once the big one has scrolled under it */
 header .brand{opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}header.named .brand{opacity:1;visibility:visible}
 /* the light sits beside the name (under it on a phone). Once that scrolls away, home.js moves it into the bar at the top; this keeps its place */
-.top>.spot{width:170px;height:54px;z-index:2}.top>.spot{--fade:-10px -22px}.top>.spot:empty::after{content:none}
+.top>.spot{width:170px;height:54px;z-index:2}.top>.spot:empty{background:none;box-shadow:none}
 /* the line under the name is set to the same width as the name at every size */
 .top{--name:clamp(46px,7.4vw,108px)}.top h1{font-size:var(--name);white-space:nowrap}.top p{font-size:calc(var(--name)*.342);line-height:1.25;margin:.42em 0 0 .07em;letter-spacing:-.005em;white-space:nowrap}
-@media(max-width:640px){.top{--name:min(12.9vw,72px)}.top>div:first-child{--fade:14px 0 -8px;padding:22px 18px 0}.top h1,.top p{white-space:normal;text-wrap:balance}.top p{margin-top:.55em}}
+@media(max-width:640px){.top{--name:min(12.9vw,72px)}.top>div:first-child{padding:22px 18px 0}.top h1,.top p{white-space:normal;text-wrap:balance}.top p{margin-top:.55em}}
 
 /* the object beside each picture is a strip of drawings laid over the shelf; home.js turns the pages */
 .toy{position:absolute;background:var(--p) 57.143% 0/800% 100% no-repeat;filter:var(--mood);pointer-events:none!important}.toy.smoke{background:url(img/smoke.webp) 0 0/1200% 100% no-repeat}

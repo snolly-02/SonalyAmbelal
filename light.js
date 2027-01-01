@@ -10,6 +10,8 @@
   const cv = $('light'), c = cv.getContext('2d'), sm = document.createElement('canvas'), s = sm.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const sheet = document.querySelector('.sheet'), hid = () => { if (!sheet) return false; const q = sheet.getBoundingClientRect(); return q.top < -40 && q.bottom > innerHeight + 40; };
   let sky, W = 480, H = 270;
+  // The window is as tall as the screen with a phone's address bar tucked away (100lvh in site.css), so it doesn't change size or shuffle its leaves when the bar comes and goes.
+  const tallness = () => cv.offsetHeight || innerHeight, resized = (f) => { let w = innerWidth, h = tallness(); addEventListener('resize', () => { if (innerWidth === w && tallness() === h) return; w = innerWidth; h = tallness(); f(); }); };
   // while you scroll the leaves hold still, so the browser only has the page to move; they pick up where they stopped
   let moving = false, still = 0; addEventListener('scroll', () => { moving = true; clearTimeout(still); still = setTimeout(() => { moving = false; }, 160); }, { passive: true });
   // the light falling on the home page's shelf has to follow it, so that keeps going while the shelf is in view
@@ -50,10 +52,10 @@
     s.drawImage(cv, 0, 0, sm.width, sm.height); c.globalAlpha = .82; c.drawImage(sm, 0, 0, W, H); c.globalAlpha = 1;
     const f = $('fall'); if (!f) return; const q = $('shelf').getBoundingClientRect(); if (q.bottom > 0) { if (f.width !== 480) { f.width = 480; } const fh = Math.round(480 * q.height / q.width); if (f.height !== fh) f.height = fh; const g = f.getContext('2d'), k = W / innerWidth; g.clearRect(0, 0, 480, fh); g.drawImage(cv, q.left * k, q.top * k, q.width * k, q.height * k, 0, 0, 480, fh); }
   }
-  function size() { const k = innerWidth / innerHeight; W = cv.width = k > 1 ? 480 : Math.round(480 * k * 1.1); H = cv.height = Math.round(W / k); sm.width = W >> 2; sm.height = H >> 2; s.imageSmoothingQuality = c.imageSmoothingQuality = 'high'; paint(2); }
+  function size() { const k = innerWidth / tallness(); W = cv.width = k > 1 ? 480 : Math.round(480 * k * 1.1); H = cv.height = Math.round(W / k); sm.width = W >> 2; sm.height = H >> 2; s.imageSmoothingQuality = c.imageSmoothingQuality = 'high'; paint(2); }
   // real time by day; after dark it opens in morning sun, because that's when the leaves glow
   // the light you choose stays with you from page to page
-  const kept = (() => { try { return sessionStorage.getItem('hour'); } catch { return null; } })(), now = here(); set(kept !== null ? +kept : now > 400 && now < 1080 ? now : 510); size(); addEventListener('resize', size); $('hour')?.addEventListener('input', (e) => { set(+e.target.value); try { sessionStorage.setItem('hour', e.target.value); } catch {} if (calm) paint(2); });
+  const kept = (() => { try { return sessionStorage.getItem('hour'); } catch { return null; } })(), now = here(); set(kept !== null ? +kept : now > 400 && now < 1080 ? now : 510); size(); resized(size); $('hour')?.addEventListener('input', (e) => { set(+e.target.value); try { sessionStorage.setItem('hour', e.target.value); } catch {} if (calm) paint(2); });
   if (calm) addEventListener('scroll', () => paint(2), { passive: true }); else { let last = 0; const go = (t) => { requestAnimationFrame(go); if (t - last < 38 || document.hidden || hid() || (moving && !shelfSeen())) return; last = t; paint(t / 1000); }; requestAnimationFrame(go); }
 
   /* ---------- the leaves: painted, lit from behind, multiplied where they overlap, the way light passes through two leaves ---------- */
@@ -98,9 +100,9 @@
       g.globalCompositeOperation = 'destination-in'; g.drawImage(pane, 0, 0, bw, bh); g.globalCompositeOperation = 'source-over';
     }
     // the joinery, in the wall's own tone so it stays in the background: glazing bars, then moulded casings, imposts, keystone and sill
-    const fc = $('frame'), dimmed = () => { fc.style.opacity = Math.max(.16, 1 - scrollY / innerHeight * 1.3).toFixed(2); };
+    const fc = $('frame'), dimmed = () => { fc.style.opacity = Math.max(.16, 1 - scrollY / tallness() * 1.3).toFixed(2); };
     function frame() {
-      const k = Math.min(2, devicePixelRatio || 1), W = fc.width = Math.round(innerWidth * k), H = fc.height = Math.round(innerHeight * k), f = fc.getContext('2d'), { list, spring, sill, t } = bays(W, H), day = sky.wall[0] + sky.wall[1] + sky.wall[2] > 384;
+      const k = Math.min(2, devicePixelRatio || 1), W = fc.width = Math.round(innerWidth * k), H = fc.height = Math.round(tallness() * k), f = fc.getContext('2d'), { list, spring, sill, t } = bays(W, H), day = sky.wall[0] + sky.wall[1] + sky.wall[2] > 384;
       const blend = (a, b, n) => css(a.map((v, i) => mix(v, b[i], n))), wood = day ? [150, 118, 78] : [122, 108, 84], base = blend(sky.wall, wood, .15), low = blend(sky.wall, wood, .37), high = blend(sky.wall, day ? [255, 253, 246] : [150, 144, 128], day ? .6 : .22);
       const line = (path, wide, tone) => { f.beginPath(); path(); f.lineWidth = wide; f.strokeStyle = tone; f.stroke(); }, bar = (path, wide) => { line(path, wide, low); line(path, wide - 1.6 * k, base); };
       const block = (x, y, w, h) => { f.fillStyle = low; f.fillRect(x - w / 2, y, w, h); f.fillStyle = base; f.fillRect(x - w / 2 + k, y + k, w - 2 * k, h - 2 * k); f.fillStyle = high; f.fillRect(x - w / 2 + k, y + k, w - 2 * k, Math.max(1, k)); };
@@ -123,10 +125,10 @@
       }
       const a = list[0], b = list[list.length - 1], l = a[0] - a[1] / 2, r = b[0] + b[1] / 2; block((l + r) / 2, sill, r - l + t * 3.4, t * .9); block((l + r) / 2, sill + t * .9, r - l + t * 2.2, t * .5);
     }
-    frame(); dimmed(); document.fonts?.ready.then(frame); addEventListener('resize', frame); addEventListener('scroll', dimmed, { passive: true }); $('hour')?.addEventListener('input', frame);
-    const dim = () => { bc.style.opacity = Math.max(.26, 1 - scrollY / innerHeight * 1.1).toFixed(2); };
+    frame(); dimmed(); document.fonts?.ready.then(frame); resized(frame); addEventListener('scroll', dimmed, { passive: true }); $('hour')?.addEventListener('input', frame);
+    const dim = () => { bc.style.opacity = Math.max(.26, 1 - scrollY / tallness() * 1.1).toFixed(2); };
     function fit() {
-      const k = innerWidth < 700 ? .8 : .46; bw = bc.width = Math.round(innerWidth * k); bh = bc.height = Math.round(innerHeight * k); tall = bw < bh; u = tall ? bw * 1.05 : Math.min(bw, bh * 2.1); grow(); pane.width = 150; pane.height = Math.round(150 * bh / bw);
+      const k = innerWidth < 700 ? .8 : .46; bw = bc.width = Math.round(innerWidth * k); bh = bc.height = Math.round(tallness() * k); tall = bw < bh; u = tall ? bw * 1.05 : Math.min(bw, bh * 2.1); grow(); pane.width = 150; pane.height = Math.round(150 * bh / bw);
       // leaves far behind, out of focus: drawn tiny, then stretched back up
       far.width = 72; far.height = Math.round(72 * bh * 1.2 / bw); fx.globalCompositeOperation = 'multiply'; for (const l of soft) put(fx, l, l.x * 72, l.y * far.height, l.a, l.L * 72 * u / bw);
       // a nearer layer, just out of focus
@@ -135,7 +137,7 @@
       dim(); hang(2);
     }
     art.onload = () => {
-      fit(); addEventListener('resize', fit); addEventListener('scroll', () => { dim(); if (calm) hang(2); }, { passive: true }); $('hour')?.addEventListener('input', () => calm && hang(2)); if (calm) return;
+      fit(); resized(fit); addEventListener('scroll', () => { dim(); if (calm) hang(2); }, { passive: true }); $('hour')?.addEventListener('input', () => calm && hang(2)); if (calm) return;
       let last = 0, breeze = 2, pace = 1; const go = (t) => { requestAnimationFrame(go); if (moving) { pace = 0; last = t; return; } if (document.hidden || hid() || t - last < 38) return; const gone = Math.min(.1, (t - last) / 1000); last = t; pace = Math.min(1, pace + gone * 1.6); breeze += gone * pace; hang(breeze); }; requestAnimationFrame(go);
     };
     art.src = 'img/leaves.webp';
