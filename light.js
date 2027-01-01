@@ -98,9 +98,15 @@
       g.globalCompositeOperation = 'destination-in'; g.drawImage(pane, 0, 0, bw, bh); g.globalCompositeOperation = 'source-over';
     }
     // the joinery, in the wall's own tone so it stays in the background: glazing bars, then moulded casings, imposts, keystone and sill
-    const fc = $('frame'), dimmed = () => { fc.style.opacity = Math.max(.16, 1 - scrollY / innerHeight * 1.3).toFixed(2); };
+    const fc = $('frame'), whole = document.createElement('canvas'), rub = document.createElement('canvas'); let rubEnd = 0, at = -1;
+    // the frame is rubbed out a little behind the words; those soft patches travel with the words while the window itself stays put
+    const lay = (again) => {
+      const y = Math.min(scrollY, rubEnd); if (y === at && !again) return; at = y; const x = fc.getContext('2d'), k = fc.width / innerWidth;
+      x.globalCompositeOperation = 'copy'; x.drawImage(whole, 0, 0); if (y < rubEnd) { x.globalCompositeOperation = 'destination-out'; x.drawImage(rub, 0, Math.round(-y * k)); }
+    };
+    const dimmed = () => { fc.style.opacity = Math.max(.16, 1 - scrollY / innerHeight * 1.3).toFixed(2); };
     function frame() {
-      const k = Math.min(2, devicePixelRatio || 1), W = fc.width = Math.round(innerWidth * k), H = fc.height = Math.round(innerHeight * k), f = fc.getContext('2d'), { list, spring, sill, t } = bays(W, H), day = sky.wall[0] + sky.wall[1] + sky.wall[2] > 384;
+      const k = Math.min(2, devicePixelRatio || 1), W = fc.width = whole.width = rub.width = Math.round(innerWidth * k), H = fc.height = whole.height = Math.round(innerHeight * k), f = whole.getContext('2d'), { list, spring, sill, t } = bays(W, H), day = sky.wall[0] + sky.wall[1] + sky.wall[2] > 384;
       const blend = (a, b, n) => css(a.map((v, i) => mix(v, b[i], n))), wood = day ? [150, 118, 78] : [122, 108, 84], base = blend(sky.wall, wood, .15), low = blend(sky.wall, wood, .37), high = blend(sky.wall, day ? [255, 253, 246] : [150, 144, 128], day ? .6 : .22);
       const line = (path, wide, tone) => { f.beginPath(); path(); f.lineWidth = wide; f.strokeStyle = tone; f.stroke(); }, bar = (path, wide) => { line(path, wide, low); line(path, wide - 1.6 * k, base); };
       const block = (x, y, w, h) => { f.fillStyle = low; f.fillRect(x - w / 2, y, w, h); f.fillStyle = base; f.fillRect(x - w / 2 + k, y + k, w - 2 * k, h - 2 * k); f.fillStyle = high; f.fillRect(x - w / 2 + k, y + k, w - 2 * k, Math.max(1, k)); };
@@ -123,11 +129,12 @@
       }
       const a = list[0], b = list[list.length - 1], l = a[0] - a[1] / 2, r = b[0] + b[1] / 2; block((l + r) / 2, sill, r - l + t * 3.4, t * .9); block((l + r) / 2, sill + t * .9, r - l + t * 2.2, t * .5);
       // quieter still behind the words
-      f.globalCompositeOperation = 'destination-out'; f.filter = `blur(${14 * k}px)`; f.fillStyle = 'rgb(0 0 0/.62)';
-      for (const e of document.querySelectorAll('.top h1,.top p,.time,.hero h1,.hero p')) { const m = document.createRange(); m.selectNodeContents(e); const q = m.getBoundingClientRect(); f.beginPath(); f.roundRect((q.left - 8) * k, (q.top + scrollY + 2) * k, (q.width + 16) * k, (q.height - 4) * k, 16 * k); f.fill(); }
-      f.filter = 'none'; f.globalCompositeOperation = 'source-over';
+      const words = [...document.querySelectorAll('.top h1,.top p,.spot,header .time,.hero h1,.hero p')].filter((e) => !(e.closest('header') && $('spot'))).map((e) => { const m = document.createRange(); m.selectNodeContents(e); const q = (e.id === 'spot' ? e : m).getBoundingClientRect(); return [q.left - 8, q.top + (e.closest('header') ? 0 : scrollY) + 2, q.width + 16, q.height - 4]; });
+      rubEnd = Math.ceil(Math.max(0, ...words.map((w) => w[1] + w[3])) + 50); rub.height = Math.round(rubEnd * k) || 1; const r2 = rub.getContext('2d'); r2.filter = `blur(${14 * k}px)`; r2.fillStyle = 'rgb(0 0 0/.62)';
+      for (const w of words) { r2.beginPath(); r2.roundRect(...w.map((v) => v * k), 16 * k); r2.fill(); }
+      lay(true);
     }
-    frame(); dimmed(); document.fonts?.ready.then(frame); addEventListener('resize', frame); addEventListener('scroll', dimmed, { passive: true }); $('hour')?.addEventListener('input', frame);
+    frame(); dimmed(); document.fonts?.ready.then(frame); addEventListener('resize', frame); addEventListener('scroll', () => { dimmed(); lay(); }, { passive: true }); $('hour')?.addEventListener('input', frame);
     const dim = () => { bc.style.opacity = Math.max(.26, 1 - scrollY / innerHeight * 1.1).toFixed(2); };
     function fit() {
       const k = innerWidth < 700 ? .8 : .46; bw = bc.width = Math.round(innerWidth * k); bh = bc.height = Math.round(innerHeight * k); tall = bw < bh; u = tall ? bw * 1.05 : Math.min(bw, bh * 2.1); grow(); pane.width = 150; pane.height = Math.round(150 * bh / bw);
