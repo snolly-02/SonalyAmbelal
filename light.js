@@ -98,15 +98,9 @@
       g.globalCompositeOperation = 'destination-in'; g.drawImage(pane, 0, 0, bw, bh); g.globalCompositeOperation = 'source-over';
     }
     // the joinery, in the wall's own tone so it stays in the background: glazing bars, then moulded casings, imposts, keystone and sill
-    const fc = $('frame'), whole = document.createElement('canvas'), rub = document.createElement('canvas'); let rubEnd = 0, at = -1;
-    // the frame is rubbed out a little behind the words; those soft patches travel with the words while the window itself stays put
-    const lay = (again) => {
-      const y = Math.min(scrollY, rubEnd); if (y === at && !again) return; at = y; const x = fc.getContext('2d'), k = fc.width / innerWidth;
-      x.globalCompositeOperation = 'copy'; x.drawImage(whole, 0, 0); if (y < rubEnd) { x.globalCompositeOperation = 'destination-out'; x.drawImage(rub, 0, Math.round(-y * k)); }
-    };
-    const dimmed = () => { fc.style.opacity = Math.max(.16, 1 - scrollY / innerHeight * 1.3).toFixed(2); };
+    const fc = $('frame'), dimmed = () => { fc.style.opacity = Math.max(.16, 1 - scrollY / innerHeight * 1.3).toFixed(2); };
     function frame() {
-      const k = Math.min(2, devicePixelRatio || 1), W = fc.width = whole.width = rub.width = Math.round(innerWidth * k), H = fc.height = whole.height = Math.round(innerHeight * k), f = whole.getContext('2d'), { list, spring, sill, t } = bays(W, H), day = sky.wall[0] + sky.wall[1] + sky.wall[2] > 384;
+      const k = Math.min(2, devicePixelRatio || 1), W = fc.width = Math.round(innerWidth * k), H = fc.height = Math.round(innerHeight * k), f = fc.getContext('2d'), { list, spring, sill, t } = bays(W, H), day = sky.wall[0] + sky.wall[1] + sky.wall[2] > 384;
       const blend = (a, b, n) => css(a.map((v, i) => mix(v, b[i], n))), wood = day ? [150, 118, 78] : [122, 108, 84], base = blend(sky.wall, wood, .15), low = blend(sky.wall, wood, .37), high = blend(sky.wall, day ? [255, 253, 246] : [150, 144, 128], day ? .6 : .22);
       const line = (path, wide, tone) => { f.beginPath(); path(); f.lineWidth = wide; f.strokeStyle = tone; f.stroke(); }, bar = (path, wide) => { line(path, wide, low); line(path, wide - 1.6 * k, base); };
       const block = (x, y, w, h) => { f.fillStyle = low; f.fillRect(x - w / 2, y, w, h); f.fillStyle = base; f.fillRect(x - w / 2 + k, y + k, w - 2 * k, h - 2 * k); f.fillStyle = high; f.fillRect(x - w / 2 + k, y + k, w - 2 * k, Math.max(1, k)); };
@@ -128,22 +122,16 @@
         if (big) { const y = spring - R - t * 1.35; f.beginPath(); f.moveTo(x - t * .85, y); f.lineTo(x + t * .85, y); f.lineTo(x + t * .55, y + t * 2.1); f.lineTo(x - t * .55, y + t * 2.1); f.closePath(); f.fillStyle = base; f.fill(); f.lineWidth = k; f.strokeStyle = low; f.stroke(); }   // keystone
       }
       const a = list[0], b = list[list.length - 1], l = a[0] - a[1] / 2, r = b[0] + b[1] / 2; block((l + r) / 2, sill, r - l + t * 3.4, t * .9); block((l + r) / 2, sill + t * .9, r - l + t * 2.2, t * .5);
-      // quieter still behind the words
-      const words = [...document.querySelectorAll('.top h1,.top p,.spot,header .time,.hero h1,.hero p')].filter((e) => !(e.closest('header') && $('spot'))).map((e) => { const m = document.createRange(); m.selectNodeContents(e); const q = (e.id === 'spot' ? e : m).getBoundingClientRect(); return [q.left - 8, q.top + (e.closest('header') ? 0 : scrollY) + 2, q.width + 16, q.height - 4]; });
-      rubEnd = Math.ceil(Math.max(0, ...words.map((w) => w[1] + w[3])) + 50); rub.height = Math.round(rubEnd * k) || 1; const r2 = rub.getContext('2d'); r2.filter = `blur(${14 * k}px)`; r2.fillStyle = 'rgb(0 0 0/.62)';
-      for (const w of words) { r2.beginPath(); r2.roundRect(...w.map((v) => v * k), 16 * k); r2.fill(); }
-      lay(true);
     }
-    frame(); dimmed(); document.fonts?.ready.then(frame); addEventListener('resize', frame); addEventListener('scroll', () => { dimmed(); lay(); }, { passive: true }); $('hour')?.addEventListener('input', frame);
+    frame(); dimmed(); document.fonts?.ready.then(frame); addEventListener('resize', frame); addEventListener('scroll', dimmed, { passive: true }); $('hour')?.addEventListener('input', frame);
     const dim = () => { bc.style.opacity = Math.max(.26, 1 - scrollY / innerHeight * 1.1).toFixed(2); };
     function fit() {
       const k = innerWidth < 700 ? .8 : .46; bw = bc.width = Math.round(innerWidth * k); bh = bc.height = Math.round(innerHeight * k); tall = bw < bh; u = tall ? bw * 1.05 : Math.min(bw, bh * 2.1); grow(); pane.width = 150; pane.height = Math.round(150 * bh / bw);
       // leaves far behind, out of focus: drawn tiny, then stretched back up
       far.width = 72; far.height = Math.round(72 * bh * 1.2 / bw); fx.globalCompositeOperation = 'multiply'; for (const l of soft) put(fx, l, l.x * 72, l.y * far.height, l.a, l.L * 72 * u / bw);
-      // a nearer layer, just out of focus; it thins out behind the words
+      // a nearer layer, just out of focus
       const mw = tall ? 190 : 420, mr = mw / bw * u; mid.width = mw; mid.height = Math.round(mw * bh * 1.2 / bw); mx.globalCompositeOperation = 'multiply'; for (const l of near) put(mx, l, l.x * mw, l.y * mid.height, l.a, l.L * mr);
       { const cp = document.createElement('canvas'); cp.width = mw; cp.height = mid.height; cp.getContext('2d').drawImage(mid, 0, 0); mx.setTransform(1, 0, 0, 1, 0, 0); mx.globalCompositeOperation = 'source-over'; mx.clearRect(0, 0, mw, mid.height); mx.globalCompositeOperation = 'lighter'; mx.globalAlpha = 1 / 12; for (let k = 0; k < 12; k++) { const R = k % 2 ? 1.9 : 1, a = k * 2.6; mx.drawImage(cp, Math.cos(a) * R, Math.sin(a) * R); } mx.globalAlpha = 1; }
-      for (const x of [mx, fx]) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-out'; const w = x === mx ? mw : 72, e = w / bw * u; for (const [a, b, c, d] of keep.slice(0, -1)) { const X = (a + c) / 2 * e, Y = (b + d) / 2 * e, rx = (c - a) * .72 * e, ry = Math.max((d - b) * 1.15 * e, w * .035); x.save(); x.translate(X, Y); x.scale(rx, ry); const q = x.createRadialGradient(0, 0, 0, 0, 0, 1), m = x === mx ? .92 : .6; q.addColorStop(0, `rgb(0 0 0/${m})`); q.addColorStop(.6, `rgb(0 0 0/${m * .85})`); q.addColorStop(1, 'rgb(0 0 0/0)'); x.fillStyle = q; x.fillRect(-1, -1, 2, 2); x.restore(); } }
       dim(); hang(2);
     }
     art.onload = () => {

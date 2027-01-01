@@ -69,13 +69,10 @@ article{position:relative;top:auto;height:calc(var(--lv) + var(--m));transition:
 }
 @media(max-width:640px){.more dl{font-size:15px}}
 .mid{display:block}@media(min-width:1001px){.mid{display:none}}
-/* behind the name the window fades into the wall, with no edges; it follows the time of day */
-.top>div{isolation:isolate;position:relative}
-.top>div::after{content:"";position:absolute;z-index:-1;inset:var(--fade,-4px -26px -8px);border-radius:60px;background:var(--wall);opacity:.8;filter:blur(24px);pointer-events:none}
 /* her name joins the bar once the big one has scrolled under it */
 header .brand{opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}header.named .brand{opacity:1;visibility:visible}
 /* the light sits beside the name (under it on a phone). Once that scrolls away, home.js moves it into the bar at the top; this keeps its place */
-.top>.spot{width:170px;height:54px;z-index:2}.top>.spot::after{content:none}
+.top>.spot{width:170px;height:54px;z-index:2}.top>.spot{--fade:-10px -22px}.top>.spot:empty::after{content:none}
 /* the line under the name is set to the same width as the name at every size */
 .top{--name:clamp(46px,7.4vw,108px)}.top h1{font-size:var(--name);white-space:nowrap}.top p{font-size:calc(var(--name)*.342);line-height:1.25;margin:.42em 0 0 .07em;letter-spacing:-.005em;white-space:nowrap}
 @media(max-width:640px){.top{--name:min(12.9vw,72px)}.top>div:first-child{--fade:14px 0 -8px;padding:22px 18px 0}.top h1,.top p{white-space:normal;text-wrap:balance}.top p{margin-top:.55em}}

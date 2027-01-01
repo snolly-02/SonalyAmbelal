@@ -41,6 +41,8 @@ nav a{padding:8px 15px;border-radius:99px;font-size:17px;line-height:1.4;transit
 /* case study: picture on the open wall, reading on a plain sheet */
 .hero{display:grid;grid-template-columns:minmax(0,4.7fr) minmax(0,7.3fr);gap:24px 40px;align-items:center;padding-top:clamp(20px,3vw,44px);padding-bottom:clamp(30px,4vw,56px)}
 .hero h1{font-size:clamp(44px,5.5vw,80px)}.hero p{font-size:clamp(20px,1.8vw,24px);line-height:1.4;margin:16px 0 26px;text-wrap:pretty}
+/* the blocks that hold the words (and the light on the home page) carry their own soft backing in the wall colour, so it always moves with them. Nothing is drawn into the window for this */
+.top>div,.hero>div:first-child{isolation:isolate;position:relative}.top>div::after,.hero>div:first-child::after{content:"";position:absolute;z-index:-1;inset:var(--fade,-4px -26px -8px);border-radius:60px;background:var(--wall);opacity:.62;filter:blur(18px);pointer-events:none}
 .hero>img{width:calc(100% + 40px);max-width:none;filter:var(--mood)}
 .sheet{background:var(--sheet);border-radius:clamp(26px,4vw,52px);padding:clamp(34px,5vw,72px) 0;position:relative}
 /* the card beside a painting: thick off-white board, square corners, small plain type */
